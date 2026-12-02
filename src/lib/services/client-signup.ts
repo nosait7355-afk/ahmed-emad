@@ -11,6 +11,7 @@ import { normalizePhone } from "@/lib/phone";
 import { getPrimaryCoachId } from "./coach-account";
 import { ensureDefaultPackages, getActivePackage } from "./coaching-packages";
 import type { ClientGoal, Gender } from "@/lib/constants";
+import { logError } from "@/lib/logging/error-log";
 
 /**
  * Public client sign-up (single-trainer mode).
@@ -99,13 +100,29 @@ export async function registerClientAccount(input: ClientSignupInput): Promise<{
     },
   });
 
-  await createNotification({
-    recipient: coachId,
-    type: "new_client",
-    titleAr: `طلب اشتراك جديد: ${input.name} — ${pkg.name.ar}`,
-    titleEn: `New subscription request: ${input.name} — ${pkg.name.en || pkg.name.ar}`,
-    link: "/coach/requests",
-  });
+  // The account already exists here: a failing coach notification (push
+  // provider down, etc.) must not turn a successful sign-up into an error.
+  try {
+    await createNotification({
+      recipient: coachId,
+      type: "new_client",
+      titleAr: `طلب اشتراك جديد: ${input.name} — ${pkg.name.ar}`,
+      titleEn: `New subscription request: ${input.name} — ${pkg.name.en || pkg.name.ar}`,
+      link: "/coach/requests",
+    });
+  } catch (e) {
+    const error = e instanceof Error ? e : new Error(String(e));
+    await logError(
+      {
+        type: "SERVER_ERROR",
+        message: `Signup notification failed: ${error.message}`,
+        stack: error.stack,
+        route: "/register",
+        action: "registerClientAccount",
+      },
+      e,
+    ).catch(() => {});
+  }
 
   return { clientId: client._id.toString(), coachId };
 }

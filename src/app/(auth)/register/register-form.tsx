@@ -77,11 +77,39 @@ export function RegisterForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialCode, nationalPhone]);
 
+  async function trySignIn(values: ClientRegisterData): Promise<boolean> {
+    try {
+      const r = await signIn("credentials", {
+        redirect: false,
+        identifier: values.phone,
+        password: values.password,
+      });
+      if (!r || r.error) return false;
+      router.push("/client");
+      router.refresh();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function onSubmit(values: ClientRegisterData) {
     setServerError(null);
-    const res = await registerClient(values);
+    let res: Awaited<ReturnType<typeof registerClient>>;
+    try {
+      res = await registerClient(values);
+    } catch {
+      // Network drop / server action failure: the account may or may not exist.
+      // Try signing in first so a client who WAS created isn't asked to retry.
+      if (await trySignIn(values)) return;
+      setServerError(t.common.errorDescription);
+      return;
+    }
 
     if (!res.ok) {
+      // A previous attempt may have created the account even though it showed
+      // an error. If these exact credentials work, just sign them in.
+      if (res.error === "PHONE_TAKEN" && (await trySignIn(values))) return;
       if (res.error === "PHONE_TAKEN") {
         setError("phone", { message: res.message ?? L("رقم الموبايل مسجل بالفعل.", "This phone number is already registered.") });
       } else if (res.error === "EMAIL_TAKEN") {

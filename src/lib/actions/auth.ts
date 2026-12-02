@@ -6,7 +6,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
 import { logError } from "@/lib/logging/error-log";
-import { rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
+import { peekRateLimit, recordRateLimitHit, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request-context";
 
 export type RegisterResult =
@@ -32,9 +32,13 @@ export type RegisterResult =
  * Coach accounts can no longer self-register — the super admin creates them.
  */
 export async function registerClient(input: ClientRegisterInput): Promise<RegisterResult> {
-  // Rate limit account creation per IP (3 / hour) to curb spam sign-ups.
+  // Rate limit account creation per IP to curb spam sign-ups. Only SUCCESSFUL
+  // sign-ups burn quota (typos, a taken phone or a server hiccup must never lock
+  // a real client out), and a missing IP header is skipped: otherwise every
+  // visitor would share one "unknown" bucket and block each other for an hour.
   const ip = await getClientIp();
-  if (!rateLimit(RATE_LIMITS.register, ip).ok) {
+  const limitIp = ip !== "unknown";
+  if (limitIp && !peekRateLimit(RATE_LIMITS.register, ip).ok) {
     return { ok: false, error: "RATE_LIMITED" };
   }
 
@@ -58,10 +62,16 @@ export async function registerClient(input: ClientRegisterInput): Promise<Regist
       goal: data.goal,
       packageId: data.packageId,
     });
-    const locale = await getLocale();
-    if (locale !== "ar") {
-      await connectToDatabase();
-      await User.updateOne({ _id: clientId }, { $set: { locale } });
+    if (limitIp) recordRateLimitHit(RATE_LIMITS.register, ip);
+    // Account is created: a failed locale tweak must not report an error.
+    try {
+      const locale = await getLocale();
+      if (locale !== "ar") {
+        await connectToDatabase();
+        await User.updateOne({ _id: clientId }, { $set: { locale } });
+      }
+    } catch {
+      /* non-fatal */
     }
   } catch (e: unknown) {
     if (e instanceof ClientSignupError) {

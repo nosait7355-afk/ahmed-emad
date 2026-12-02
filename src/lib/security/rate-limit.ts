@@ -55,7 +55,9 @@ export const RATE_LIMITS = {
   // Per-IP ceiling. Deliberately much looser than the per-identifier rule: a
   // gym, office or mobile carrier NAT puts many legitimate users on one IP.
   loginIp: { name: "login_ip", limit: 50, windowMs: 15 * 60_000 },
-  register: { name: "register", limit: 3, windowMs: 60 * 60_000 },
+  // Counted only on SUCCESSFUL sign-ups (see actions/auth.ts). Room for a
+  // family / gym sharing one connection.
+  register: { name: "register", limit: 5, windowMs: 60 * 60_000 },
   passwordReset: { name: "pwreset", limit: 5, windowMs: 60 * 60_000 },
   mediaSignature: { name: "media", limit: 30, windowMs: 60 * 60_000 },
   teamInvite: { name: "team_invite", limit: 20, windowMs: 24 * 60 * 60_000 },
