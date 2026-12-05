@@ -20,6 +20,8 @@ export interface IExercise {
   /** Uploaded video — takes priority over YouTube/images when present. */
   videoUrl?: string;
   videoPublicId?: string;
+  /** Doable at home (no gym machines) — listed under "تمارين منزلية" as well as its category. */
+  isHomeFriendly?: boolean;
   isSystemExercise: boolean;
   createdByCoach?: Types.ObjectId | null;
   /** Provenance for imported system exercises (ExerciseDB / WGER). */
@@ -56,6 +58,7 @@ const ExerciseSchema = new Schema<IExercise>(
     imageUrlEnd: { type: String },
     videoUrl: { type: String },
     videoPublicId: { type: String },
+    isHomeFriendly: { type: Boolean, default: false, index: true },
     isSystemExercise: { type: Boolean, default: false, index: true },
     createdByCoach: {
       type: Schema.Types.ObjectId,

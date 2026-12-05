@@ -30,6 +30,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { searchExercisesAction, getExerciseMediaAction, type ExercisePickerItem, type ExerciseMediaInfo } from "@/lib/actions/exercises";
 import type { ActionResult } from "@/lib/actions/result";
 import { cn } from "@/lib/utils";
+import { HOME_FILTER } from "@/lib/constants";
 import { ExerciseMedia } from "@/components/library/exercise-media";
 import { addRecent, getFavorites, getRecents, toggleFavorite, type StoredExercise } from "@/lib/exercise-recents";
 
@@ -550,6 +551,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const MUSCLE_FILTERS: { value: string; ar: string; en: string }[] = [
   { value: "all", ar: "الكل", en: "All" },
+  { value: HOME_FILTER, ar: "🏠 منزلية", en: "🏠 Home" },
   { value: "chest", ar: "صدر", en: "Chest" },
   { value: "back", ar: "ظهر", en: "Back" },
   { value: "shoulders", ar: "أكتاف", en: "Shoulders" },

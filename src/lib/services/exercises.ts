@@ -6,6 +6,7 @@ import { serialize } from "@/lib/serialize";
 import { PermissionError } from "@/lib/permissions";
 import { getPrimaryCoachId } from "./coach-account";
 import type { ExerciseData } from "@/lib/validations/exercise";
+import { HOME_FILTER } from "@/lib/constants";
 
 export type ExerciseScope =
   | { role: "super_admin" }
@@ -78,7 +79,8 @@ async function queryExercises(scope: ExerciseScope, opts: ListOpts) {
   const limit = Math.min(60, Math.max(1, opts.limit ?? 24));
 
   const and: Record<string, unknown>[] = [visibilityFilter(scope, opts.visibility)];
-  if (opts.category && opts.category !== "all") and.push({ category: opts.category });
+  if (opts.category === HOME_FILTER) and.push({ isHomeFriendly: true });
+  else if (opts.category && opts.category !== "all") and.push({ category: opts.category });
   if (opts.query?.trim()) {
     const rx = new RegExp(escapeRegex(opts.query.trim()), "i");
     and.push({ $or: [{ nameAr: rx }, { nameEn: rx }] });
@@ -153,6 +155,7 @@ export async function createExercise(scope: ExerciseScope, data: ExerciseData) {
     imageUrlEnd: data.imageUrlEnd || undefined,
     videoUrl: data.videoUrl || undefined,
     videoPublicId: data.videoPublicId || undefined,
+    isHomeFriendly: !!data.isHomeFriendly,
     isSystemExercise: isSystem,
     createdByCoach: isSystem ? null : new Types.ObjectId((scope as { coachId: string }).coachId),
   });
@@ -207,6 +210,8 @@ export async function updateExercise(id: string, scope: ExerciseScope, data: Exe
   ex.imageUrlEnd = data.imageUrlEnd || undefined;
   ex.videoUrl = data.videoUrl || undefined;
   ex.videoPublicId = data.videoPublicId || undefined;
+  // Older clients may not send the flag — keep the stored value then.
+  if (data.isHomeFriendly !== undefined) ex.isHomeFriendly = data.isHomeFriendly;
   await ex.save();
   invalidateExerciseCache();
   return true;

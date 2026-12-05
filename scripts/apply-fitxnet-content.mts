@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CONTENT as C1 } from "./fitxnet-exercise-content.mts";
 import { CONTENT_2 } from "./fitxnet-exercise-content-2.mts";
+import { CONTENT_3 } from "./fitxnet-exercise-content-3.mts";
 
-const CONTENT = { ...C1, ...CONTENT_2 };
+const CONTENT = { ...C1, ...CONTENT_2, ...CONTENT_3 };
 
 
 function loadEnv() {

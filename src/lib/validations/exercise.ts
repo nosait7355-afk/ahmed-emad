@@ -31,6 +31,7 @@ export const exerciseSchema = z.object({
   imageUrlEnd: z.string().url().optional().or(z.literal("")),
   videoUrl: z.string().url().optional().or(z.literal("")),
   videoPublicId: z.string().optional().or(z.literal("")),
+  isHomeFriendly: z.boolean().optional(),
 });
 
 export type ExerciseInput = z.input<typeof exerciseSchema>;

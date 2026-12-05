@@ -48,7 +48,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { CloudinaryUpload } from "@/components/media/cloudinary-upload";
 import { ExerciseMedia } from "@/components/library/exercise-media";
 import { EXERCISE_CATEGORY_LABELS, label } from "@/lib/i18n/labels";
-import { EXERCISE_CATEGORIES } from "@/lib/constants";
+import { EXERCISE_CATEGORIES, HOME_FILTER } from "@/lib/constants";
 import {
   createExerciseAction,
   updateExerciseAction,
@@ -70,6 +70,7 @@ export interface ExerciseItem {
   imageUrlStart?: string;
   imageUrlEnd?: string;
   videoUrl?: string;
+  isHomeFriendly?: boolean;
   isSystemExercise: boolean;
 }
 
@@ -188,6 +189,7 @@ export function ExerciseLibrary({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t.common.all}</SelectItem>
+            <SelectItem value={HOME_FILTER}>🏠 {L("تمارين منزلية", "Home workouts")}</SelectItem>
             {EXERCISE_CATEGORIES.map((c) => (
               <SelectItem key={c} value={c}>{label(EXERCISE_CATEGORY_LABELS, c, locale)}</SelectItem>
             ))}
@@ -238,6 +240,7 @@ export function ExerciseLibrary({
                   <h3 className="text-sm font-semibold leading-tight sm:text-base">{locale === "ar" ? e.nameAr : e.nameEn}</h3>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="outline">{label(EXERCISE_CATEGORY_LABELS, e.category, locale)}</Badge>
+                    {e.isHomeFriendly && <Badge variant="secondary">🏠 {L("منزلي", "Home")}</Badge>}
                     {e.youtubeUrl && <Youtube className="h-4 w-4 text-destructive" />}
                   </div>
                   {e.targetMuscles && e.targetMuscles.length > 0 && (
@@ -305,6 +308,7 @@ function ExerciseViewDialog({
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="outline">{label(EXERCISE_CATEGORY_LABELS, exercise.category, locale)}</Badge>
+          {exercise.isHomeFriendly && <Badge variant="secondary">🏠 {locale === "ar" ? "تمرين منزلي" : "Home workout"}</Badge>}
           {exercise.youtubeUrl && <Youtube className="h-4 w-4 text-destructive" />}
         </div>
         {exercise.targetMuscles && exercise.targetMuscles.length > 0 && (
@@ -364,6 +368,7 @@ function ExerciseFormDialog({
       imageUrlStart: e?.imageUrlStart ?? "",
       imageUrlEnd: e?.imageUrlEnd ?? "",
       videoUrl: e?.videoUrl ?? "",
+      isHomeFriendly: e?.isHomeFriendly ?? false,
     };
   }
   const set = (k: keyof ReturnType<typeof initForm>) => (v: string) => setF((s) => ({ ...s, [k]: v }));
@@ -382,6 +387,7 @@ function ExerciseFormDialog({
       imageUrlStart: f.imageUrlStart || undefined,
       imageUrlEnd: f.imageUrlEnd || undefined,
       videoUrl: f.videoUrl || undefined,
+      isHomeFriendly: f.isHomeFriendly,
     };
     const res = editing
       ? await updateExerciseAction(editing._id, payload)
@@ -411,6 +417,15 @@ function ExerciseFormDialog({
             </Select>
           </div>
           <div className="space-y-2"><Label>{L("العضلات المستهدفة", "Target muscles")}</Label><Input value={f.targetMuscles} onChange={(e) => set("targetMuscles")(e.target.value)} placeholder={L("صدر، ترايسبس", "Chest, Triceps")} /></div>
+          <label className="flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm sm:col-span-2">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={f.isHomeFriendly}
+              onChange={(e) => setF((s) => ({ ...s, isHomeFriendly: e.target.checked }))}
+            />
+            🏠 {L("ينفع يتعمل في البيت (يظهر في «تمارين منزلية» كمان)", "Can be done at home (also listed under “Home workouts”)")}
+          </label>
           <div className="space-y-2 sm:col-span-2"><Label>{L("الوصف (عربي)", "Description (AR)")}</Label><textarea className={ta} value={f.descAr} onChange={(e) => set("descAr")(e.target.value)} /></div>
           <div className="space-y-2 sm:col-span-2"><Label>{L("التعليمات (عربي)", "Instructions (AR)")}</Label><textarea className={ta} value={f.instrAr} onChange={(e) => set("instrAr")(e.target.value)} /></div>
           <div className="space-y-2 sm:col-span-2">

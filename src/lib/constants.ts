@@ -84,6 +84,12 @@ export const EXERCISE_CATEGORIES = [
 ] as const;
 export type ExerciseCategory = (typeof EXERCISE_CATEGORIES)[number];
 
+/**
+ * Library filter value for "تمارين منزلية". Not a real category: it selects
+ * every exercise flagged isHomeFriendly, whatever its muscle category.
+ */
+export const HOME_FILTER = "home";
+
 export const FOOD_CATEGORIES = [
   "protein",
   "carbs",
