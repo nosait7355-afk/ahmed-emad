@@ -75,11 +75,11 @@ export function PendingActivation({
 
   const steps = [
     {
-      title: L("حوّل قيمة الباقة على إنستاباي", "Send the plan price by InstaPay"),
+      title: L("حوّل قيمة الباقة على إنستاباي أو فودافون كاش", "Send the plan price by InstaPay or Vodafone Cash"),
       body: (
         <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-muted/70 px-3.5 py-2.5">
           <div>
-            <div className="text-xs text-muted-foreground">{L("رقم إنستاباي", "InstaPay number")}</div>
+            <div className="text-xs text-muted-foreground">{L("رقم إنستاباي / فودافون كاش", "InstaPay / Vodafone Cash number")}</div>
             <div className="font-mono text-lg font-semibold tracking-wide" dir="ltr">
               {CONTACT.instapay}
             </div>

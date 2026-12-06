@@ -551,7 +551,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const MUSCLE_FILTERS: { value: string; ar: string; en: string }[] = [
   { value: "all", ar: "الكل", en: "All" },
-  { value: HOME_FILTER, ar: "🏠 منزلية", en: "🏠 Home" },
   { value: "chest", ar: "صدر", en: "Chest" },
   { value: "back", ar: "ظهر", en: "Back" },
   { value: "shoulders", ar: "أكتاف", en: "Shoulders" },
@@ -561,6 +560,7 @@ const MUSCLE_FILTERS: { value: string; ar: string; en: string }[] = [
   { value: "glutes", ar: "مؤخرة", en: "Glutes" },
   { value: "abs", ar: "بطن", en: "Abs" },
   { value: "cardio", ar: "كارديو", en: "Cardio" },
+  { value: HOME_FILTER, ar: "🏠 منزلية", en: "🏠 Home" },
 ];
 
 function ExerciseLibraryPanel({

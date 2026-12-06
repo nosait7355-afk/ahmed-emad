@@ -189,10 +189,10 @@ export function ExerciseLibrary({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t.common.all}</SelectItem>
-            <SelectItem value={HOME_FILTER}>🏠 {L("تمارين منزلية", "Home workouts")}</SelectItem>
             {EXERCISE_CATEGORIES.map((c) => (
               <SelectItem key={c} value={c}>{label(EXERCISE_CATEGORY_LABELS, c, locale)}</SelectItem>
             ))}
+            <SelectItem value={HOME_FILTER}>🏠 {L("تمارين منزلية", "Home workouts")}</SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -264,8 +264,8 @@ export const FAQ: { q: L; a: L }[] = [
   {
     q: { ar: "إزاي بدفع؟", en: "How do I pay?" },
     a: {
-      ar: "الدفع عن طريق إنستا باي على الرقم 01010082746، وبعد ما الكابتن يأكد الدفع هيتواصل معاك على واتساب لتفعيل اشتراكك.",
-      en: "Pay by InstaPay to 01010082746. Once the coach confirms the payment, he contacts you on WhatsApp to activate your subscription.",
+      ar: "الدفع عن طريق إنستا باي أو فودافون كاش على الرقم 01010082746، وبعد ما الكابتن يأكد الدفع هيتواصل معاك على واتساب لتفعيل اشتراكك.",
+      en: "Pay by InstaPay or Vodafone Cash to 01010082746. Once the coach confirms the payment, he contacts you on WhatsApp to activate your subscription.",
     },
   },
   {
