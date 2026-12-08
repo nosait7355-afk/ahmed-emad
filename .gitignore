@@ -47,3 +47,11 @@ yarn-error.log*
 *_dry.txt
 
 .vercel
+
+# downloaded exercise media
+/data/workoutx/
+
+/data/higgsfield/
+
+# coach-owned exercise videos (originals + watermarked) — never upload to GitHub
+/تمارين*/
