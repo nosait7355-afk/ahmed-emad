@@ -5,3 +5,4 @@ android/app/google-services.json
 *.jks
 *.keystore
 android/keystore.properties
+play-reviewer-accounts.txt

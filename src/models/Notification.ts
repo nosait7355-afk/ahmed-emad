@@ -84,10 +84,12 @@ const NotificationSchema = new Schema<INotification>(
 );
 
 NotificationSchema.index({ recipient: 1, read: 1, createdAt: -1 });
-// Idempotency fence — sparse so notifications without a dedupeKey are unaffected.
+// Idempotency fence. Partial (not sparse): a sparse COMPOUND index still indexes
+// every doc that has `recipient`, so two keyless notifications for one user would
+// collide on (recipient, null). Only docs that carry a dedupeKey are constrained.
 NotificationSchema.index(
   { recipient: 1, dedupeKey: 1 },
-  { unique: true, sparse: true },
+  { unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } },
 );
 
 export const Notification: Model<INotification> =
