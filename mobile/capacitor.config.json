@@ -24,6 +24,17 @@
       "style": "DARK",
       "backgroundColor": "#050505",
       "overlaysWebView": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#DC2626"
     }
   }
 }

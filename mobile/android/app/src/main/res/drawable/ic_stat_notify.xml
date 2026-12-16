@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar notification icon: single-colour (white) dumbbell, as Android requires. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M1,10h2V8.5C3,7.67 3.67,7 4.5,7S6,7.67 6,8.5V11h12V8.5C18,7.67 18.67,7 19.5,7S21,7.67 21,8.5V10h2v4h-2v1.5c0,0.83 -0.67,1.5 -1.5,1.5S18,16.33 18,15.5V13H6v2.5C6,16.33 5.33,17 4.5,17S3,16.33 3,15.5V14H1V10z" />
+</vector>

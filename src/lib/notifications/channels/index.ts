@@ -1,6 +1,7 @@
 import type { NotificationChannel } from "@/lib/constants";
 import type { ChannelAdapter } from "./types";
 import { webPushAdapter } from "./web-push";
+import { fcmAdapter, isFcmConfigured } from "./fcm";
 
 /**
  * Registry of EXTERNAL transport adapters (Web Push, FCM, Email, SMS, …).
@@ -32,6 +33,10 @@ export function allChannels(): ChannelAdapter[] {
 // still works). FCM/Email/SMS/WhatsApp add one registration line each.
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   registerChannel(webPushAdapter);
+}
+// Android app push: registers only when a Firebase service account is set.
+if (isFcmConfigured()) {
+  registerChannel(fcmAdapter);
 }
 
 export type { ChannelAdapter } from "./types";

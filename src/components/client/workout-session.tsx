@@ -22,6 +22,7 @@ import { ExerciseMedia } from "@/components/library/exercise-media";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { submitWorkoutReportAction } from "@/lib/actions/client";
 import { ExerciseChangeRequestDialog } from "@/components/client/exercise-change-request-dialog";
+import { cancelRestEndNotification, scheduleRestEndNotification, vibrate } from "@/lib/native/capacitor";
 import type { PreviousPerformance } from "@/lib/services/workout-logs";
 import type { DifficultyRating } from "@/models/WorkoutLog";
 
@@ -266,17 +267,48 @@ export function WorkoutSession({
     return () => clearInterval(id);
   }, [phase, startedAt]);
 
+  // Wall-clock end of the current rest. The countdown is derived from it so it
+  // stays correct when the phone is locked or the app is in the background
+  // (WebView timers pause there); the Android app also gets a system
+  // notification when rest ends.
+  const restEndsAtRef = useRef<number | null>(null);
+  const restNotice = () =>
+    [L("انتهت الراحة 💪", "Rest is over 💪"), L("يلا على المجموعة الجاية", "Time for your next set")] as const;
+
+  useEffect(() => {
+    if (phase === "rest") {
+      restEndsAtRef.current = Date.now() + restRemaining * 1000;
+      void scheduleRestEndNotification(restRemaining, ...restNotice());
+    } else {
+      restEndsAtRef.current = null;
+      void cancelRestEndNotification();
+    }
+    // Only on entering/leaving rest — restRemaining here is the starting value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  // Leaving the session screen mid-rest must not leave a reminder behind.
+  useEffect(() => () => void cancelRestEndNotification(), []);
+
   // Rest countdown — also accumulates real rest time taken for the session summary.
   useEffect(() => {
     if (phase !== "rest") return;
     if (restRemaining <= 0) {
+      // Buzz only when the rest actually ran out, not when the client skipped it.
+      const endsAt = restEndsAtRef.current;
+      if (endsAt && Date.now() >= endsAt - 500) vibrate("success");
       advanceFromRest();
       return;
     }
+    const endsAt = restEndsAtRef.current ?? Date.now() + restRemaining * 1000;
+    // Wake at the next whole-second boundary of the countdown.
+    const delay = Math.max(50, endsAt - Date.now() - (restRemaining - 1) * 1000);
     const id = setTimeout(() => {
-      setRestRemaining((s) => s - 1);
-      setTotalRestSeconds((s) => s + 1);
-    }, 1000);
+      const fromClock = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      const next = Math.min(restRemaining - 1, fromClock);
+      setTotalRestSeconds((s) => s + (restRemaining - next));
+      setRestRemaining(next);
+    }, delay);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, restRemaining]);
@@ -377,6 +409,11 @@ export function WorkoutSession({
   }
 
   function addRestTime() {
+    if (restEndsAtRef.current) {
+      restEndsAtRef.current += 30_000;
+      const left = Math.ceil((restEndsAtRef.current - Date.now()) / 1000);
+      void scheduleRestEndNotification(left, ...restNotice());
+    }
     setRestRemaining((s) => s + 30);
   }
 

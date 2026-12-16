@@ -41,13 +41,17 @@ export function isChannelAllowed(
     return false;
   }
 
-  const override = pref.overrides?.find((o) => o.type === type && o.channel === channel);
+  // Users see one "push notifications" switch: Android app push (fcm) follows
+  // the web_push preference so muting push mutes it on every device.
+  const prefChannel = channel === "fcm" ? "web_push" : channel;
+
+  const override = pref.overrides?.find((o) => o.type === type && o.channel === prefChannel);
   if (override) return override.enabled;
 
   if (pref.mutedTypes?.includes(type)) return false;
 
   // `channels` is a Mongoose Map on hydrated docs, a plain object on lean reads.
-  const channelValue = readChannel(pref.channels, channel);
+  const channelValue = readChannel(pref.channels, prefChannel);
   if (channelValue === false) return false;
 
   return true;
