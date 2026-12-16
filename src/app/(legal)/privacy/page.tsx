@@ -65,7 +65,7 @@ export default async function PrivacyPage() {
         },
         {
           title: "الأطفال",
-          body: <p>الخدمة موجهة لمن هم 18 عامًا فأكثر، ولا نجمع عن قصد بيانات من هم أصغر من ذلك.</p>,
+          body: <p>الخدمة موجهة لمن هم 13 عامًا فأكثر. من هم بين 13 و18 عامًا يستخدمون الخدمة بموافقة ولي الأمر. لا نجمع عن قصد بيانات من هم أصغر من 13 عامًا، وإذا علمنا بوجود حساب لطفل أصغر من ذلك نحذفه.</p>,
         },
         {
           title: "التغييرات على هذه السياسة",
@@ -127,7 +127,7 @@ export default async function PrivacyPage() {
         },
         {
           title: "Children",
-          body: <p>The service is intended for people aged 18 and over. We don’t knowingly collect data from anyone younger.</p>,
+          body: <p>The service is intended for people aged 13 and over. Users between 13 and 18 use the service with a parent’s or guardian’s consent. We don’t knowingly collect data from children under 13, and we delete any such account we become aware of.</p>,
         },
         {
           title: "Changes to this policy",

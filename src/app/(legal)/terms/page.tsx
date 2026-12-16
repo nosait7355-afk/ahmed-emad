@@ -28,7 +28,7 @@ export default async function TermsPage() {
           title: "حسابك",
           body: (
             <ul>
-              <li>يجب أن يكون عمرك 18 عامًا فأكثر.</li>
+              <li>يجب أن يكون عمرك 13 عامًا فأكثر، ومن هم أقل من 18 عامًا يستخدمون الخدمة بموافقة ولي الأمر.</li>
               <li>أنت مسؤول عن سرية كلمة المرور وعن صحة البيانات التي تُدخلها.</li>
               <li>يحق لنا إيقاف أي حساب يسيء الاستخدام.</li>
             </ul>
@@ -66,7 +66,7 @@ export default async function TermsPage() {
           title: "Your account",
           body: (
             <ul>
-              <li>You must be 18 or older.</li>
+              <li>You must be 13 or older. If you’re under 18, you may use the service only with a parent’s or guardian’s consent.</li>
               <li>You’re responsible for keeping your password secret and for the accuracy of the data you enter.</li>
               <li>We may suspend accounts that misuse the service.</li>
             </ul>
