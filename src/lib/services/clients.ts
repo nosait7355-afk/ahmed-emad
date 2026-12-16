@@ -15,6 +15,7 @@ import { secureRandomString } from "@/lib/security/secure-random";
 import { safeSearchRegex } from "@/lib/security/escape-regex";
 import { serialize } from "@/lib/serialize";
 import { createNotification } from "./notifications";
+import { purgeClientAccount } from "./account-deletion";
 import { normalizeGoal } from "@/lib/utils/goals";
 import type {
   ClientCreateData,
@@ -230,21 +231,7 @@ export async function deleteClient(coachId: string, clientId: string) {
   });
   if (!owned) return false;
 
-  const cid = new Types.ObjectId(clientId);
-  const conversations = await Conversation.find({ client: cid }).select("_id").lean();
-  const convoIds = conversations.map((c) => c._id);
-
-  await Promise.all([
-    ClientProgram.deleteMany({ client: cid, coach }),
-    NutritionPlan.deleteMany({ client: cid, coach }),
-    WorkoutLog.deleteMany({ client: cid }),
-    ProgressEntry.deleteMany({ client: cid }),
-    CheckinResponse.deleteMany({ client: cid }),
-    Message.deleteMany({ conversation: { $in: convoIds } }),
-    Conversation.deleteMany({ client: cid }),
-    User.deleteOne({ _id: cid }),
-  ]);
-  return true;
+  return purgeClientAccount(clientId);
 }
 
 /**

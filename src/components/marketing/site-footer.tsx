@@ -29,6 +29,9 @@ export function SiteFooter() {
             <li><a href="#faq" className="hover:text-foreground">{L("الأسئلة الشائعة", "FAQ")}</a></li>
             <li><Link href="/login" className="hover:text-foreground">{t.nav.login}</Link></li>
             <li><Link href="/register" className="hover:text-foreground">{L("اشترك الآن", "Subscribe")}</Link></li>
+            <li><Link href="/privacy" className="hover:text-foreground">{L("سياسة الخصوصية", "Privacy policy")}</Link></li>
+            <li><Link href="/terms" className="hover:text-foreground">{L("الشروط والأحكام", "Terms of use")}</Link></li>
+            <li><Link href="/delete-account" className="hover:text-foreground">{L("حذف الحساب", "Delete account")}</Link></li>
           </ul>
         </nav>
 

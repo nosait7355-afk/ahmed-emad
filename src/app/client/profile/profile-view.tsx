@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { GOAL_LABELS, label } from "@/lib/i18n/labels";
 import { NotificationPreferencesForm } from "@/components/notifications/notification-preferences-form";
+import { DeleteAccountCard } from "@/components/client/delete-account-card";
 import { updateOwnProfileAction, changeOwnPasswordAction } from "@/lib/actions/client";
 import type { ClientGoal } from "@/lib/constants";
 import type { ClientPerformanceStats } from "@/lib/services/workout-analytics";
@@ -151,6 +152,8 @@ export function ProfileView({ self, stats }: { self: ClientSelf; stats: ClientPe
         </Card>
 
         <NotificationPreferencesForm />
+
+        <DeleteAccountCard />
       </div>
     </div>
   );

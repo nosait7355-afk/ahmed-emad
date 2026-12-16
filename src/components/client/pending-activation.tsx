@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Check, Copy, LogOut, MessageCircle, RefreshCw } from "lucide-react";
@@ -25,10 +26,13 @@ export function PendingActivation({
   name,
   phone,
   pkg,
+  inApp = false,
 }: {
   name: string;
   phone: string;
   pkg: { name: { ar: string; en: string }; price: number; months: number } | null;
+  /** Android app: no prices or payment instructions (Google Play Payments policy). */
+  inApp?: boolean;
 }) {
   const { locale } = useI18n();
   const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
@@ -136,11 +140,17 @@ export function PendingActivation({
           <h1 className="mt-5 text-2xl font-bold">
             {L(`حسابك جاهز يا ${firstName} 👋`, `Your account is ready, ${firstName} 👋`)}
           </h1>
-          <p className="mt-2 text-muted-foreground">
-            {L("فاضل خطوة الدفع وبعدها اشتراكك يتفعّل.", "One payment step left and your subscription goes live.")}
-          </p>
+          {!inApp && (
+            <p className="mt-2 text-muted-foreground">
+              {L("فاضل خطوة الدفع وبعدها اشتراكك يتفعّل.", "One payment step left and your subscription goes live.")}
+            </p>
+          )}
         </div>
 
+        {inApp ? (
+          <InAppPendingBody recheck={recheck} checking={checking} L={L} />
+        ) : (
+        <>
         {pkg && (
           <Card className="mt-6">
             <CardContent className="flex items-center justify-between gap-4 p-5">
@@ -190,8 +200,13 @@ export function PendingActivation({
         <p className="mt-6 text-center text-xs text-muted-foreground">
           {L("الصفحة دي هتفتح التطبيق لوحدها أول ما الاشتراك يتفعّل.", "This page opens the app by itself as soon as you're activated.")}
         </p>
+        </>
+        )}
 
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <Link href="/delete-account" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+            {L("حذف الحساب", "Delete account")}
+          </Link>
           <Button type="button" variant="ghost" size="sm" onClick={() => signOut({ redirectTo: "/" })}>
             <LogOut className="h-4 w-4" />
             {L("تسجيل الخروج", "Sign out")}
@@ -199,5 +214,38 @@ export function PendingActivation({
         </div>
       </main>
     </div>
+  );
+}
+
+/** In-app variant: activation status only — no prices, payment numbers or payment hand-off. */
+function InAppPendingBody({
+  recheck,
+  checking,
+  L,
+}: {
+  recheck: () => void;
+  checking: boolean;
+  L: (ar: string, en: string) => string;
+}) {
+  return (
+    <>
+      <Card className="mt-6">
+        <CardContent className="space-y-2 p-5 text-center">
+          <p className="font-medium">{L("حسابك في انتظار التفعيل من المدرب.", "Your account is waiting for your coach to activate it.")}</p>
+          <p className="text-sm text-muted-foreground">
+            {L(
+              "أول ما المدرب يفعّل اشتراكك، التطبيق هيفتح لوحده ويوصلك برنامجك.",
+              "As soon as your coach activates you, the app opens by itself with your program.",
+            )}
+          </p>
+        </CardContent>
+      </Card>
+      <div className="mt-6">
+        <Button type="button" variant="outline" size="lg" className="w-full" onClick={recheck} disabled={checking}>
+          <RefreshCw className={checking ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+          {L("حدّث الحالة", "Refresh status")}
+        </Button>
+      </div>
+    </>
   );
 }

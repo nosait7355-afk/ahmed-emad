@@ -14,8 +14,9 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import { homePathForRole } from "@/lib/permissions";
 
-export function LoginForm() {
-  const { t } = useI18n();
+export function LoginForm({ inApp = false, accountDeleted = false }: { inApp?: boolean; accountDeleted?: boolean }) {
+  const { t, locale } = useI18n();
+  const L = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -96,6 +97,12 @@ export function LoginForm() {
             )}
           </div>
 
+          {accountDeleted && !serverError && (
+            <div role="status" className="rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-600">
+              {L("تم حذف حسابك وكل بياناته نهائيًا.", "Your account and all its data have been permanently deleted.")}
+            </div>
+          )}
+
           {serverError && (
             <div role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {serverError}
@@ -108,17 +115,24 @@ export function LoginForm() {
           </Button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          {t.auth.noAccount}{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary hover:underline"
-          >
-            {t.auth.createOne}
-          </Link>
-        </p>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
+        {/* Sign-up involves choosing a paid package, so it stays on the website only. */}
+        {!inApp && (
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            {t.auth.noAccount}{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
+              {t.auth.createOne}
+            </Link>
+          </p>
+        )}
+        <p className={`${inApp ? "mt-8" : "mt-2"} text-center text-xs text-muted-foreground`}>
           {t.auth.clientLoginNote}
+        </p>
+        <p className="mt-6 flex justify-center gap-4 text-xs text-muted-foreground">
+          <Link href="/privacy" className="hover:text-foreground hover:underline">{L("سياسة الخصوصية", "Privacy policy")}</Link>
+          <Link href="/terms" className="hover:text-foreground hover:underline">{L("الشروط والأحكام", "Terms of use")}</Link>
         </p>
       </div>
     </section>

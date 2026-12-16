@@ -14,6 +14,9 @@ type AppToken = {
 
 const PROTECTED_PREFIXES = ["/admin", "/coach", "/client"];
 
+/** Public pages the Android app must still reach (Google Play requires them in-app). */
+const LEGAL_PATHS = ["/privacy", "/terms", "/delete-account"];
+
 /** Appended to the WebView user agent by the Android app (mobile/capacitor.config.json). */
 const APP_USER_AGENT = "AhmedEmadApp/";
 
@@ -44,7 +47,8 @@ export const authConfig = {
       // (/, /register, ...) goes to the user's home, or to /login when signed out.
       const inApp = (request.headers.get("user-agent") ?? "").includes(APP_USER_AGENT);
       const isAsset = /\.[a-z0-9]+$/i.test(pathname); // images, sw.js, manifest, ...
-      if (inApp && !isProtected && !isAsset && !pathname.startsWith("/api/")) {
+      const isLegal = LEGAL_PATHS.includes(pathname);
+      if (inApp && !isProtected && !isAsset && !isLegal && !pathname.startsWith("/api/")) {
         const target = user ? homePathForRole(user.role) : "/login";
         if (pathname !== target) return Response.redirect(new URL(target, request.nextUrl));
         return true;

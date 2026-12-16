@@ -10,6 +10,8 @@ import { logExercise, getExerciseHistoryByName, type LogExerciseInput } from "@/
 import { createWorkoutReport } from "@/lib/services/workout-reports";
 import { workoutReportSchema, type WorkoutReportInput } from "@/lib/validations/workout-report";
 import { setMealDone } from "@/lib/services/meal-logs";
+import { purgeClientAccount } from "@/lib/services/account-deletion";
+import { User } from "@/models/User";
 
 export async function submitCheckinAction(
   answers: { key: string; value: string }[],
@@ -59,6 +61,25 @@ export async function changeOwnPasswordAction(
     const { clientId } = await getClientCtx();
     const res = await changeOwnPassword(clientId, current, next);
     if (!res.ok) return fail("كلمة المرور الحالية غير صحيحة", res.error);
+    return ok();
+  });
+}
+
+/**
+ * Client permanently deletes their own account (Google Play account-deletion
+ * policy). Re-checks the password so a borrowed unlocked phone can't do it.
+ * Works for frozen/expired clients too — deletion is never paywalled.
+ */
+export async function deleteOwnAccountAction(password: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { clientId } = await getClientCtx();
+    const user = await User.findOne({ _id: clientId, role: "client" }).select("passwordHash");
+    if (!user) return fail("الحساب غير موجود", "NOT_FOUND");
+    const { comparePassword } = await import("@/lib/auth/password");
+    if (!password || !(await comparePassword(password, user.passwordHash))) {
+      return fail("كلمة المرور غير صحيحة", "WRONG_PASSWORD");
+    }
+    await purgeClientAccount(clientId);
     return ok();
   });
 }

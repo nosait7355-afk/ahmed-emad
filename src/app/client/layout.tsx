@@ -8,6 +8,8 @@ import { BrandProvider } from "@/components/providers/brand-provider";
 import type { NotificationItem } from "@/components/dashboard/notifications-menu";
 import { getSignupState } from "@/lib/services/client-signup";
 import { PendingActivation } from "@/components/client/pending-activation";
+import { isNativeAppRequest } from "@/lib/native-app";
+import { HealthDisclaimer } from "@/components/client/health-disclaimer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const session = await requireRole("client");
@@ -28,7 +30,14 @@ export default async function ClientLayout({
   // instead of the app, on every /client route.
   const signup = await getSignupState(session.user.id);
   if (signup?.pending) {
-    return <PendingActivation name={signup.name} phone={signup.phone} pkg={signup.package} />;
+    return (
+      <PendingActivation
+        name={signup.name}
+        phone={signup.phone}
+        pkg={signup.package}
+        inApp={await isNativeAppRequest()}
+      />
+    );
   }
 
   const [raw, unread, hasAccess] = await Promise.all([
@@ -58,6 +67,7 @@ export default async function ClientLayout({
         unread={unread}
       >
         {children}
+        <HealthDisclaimer />
       </DashboardShell>
     </BrandProvider>
   );
