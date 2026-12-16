@@ -31,3 +31,8 @@ After changing plugins run `npm run sync`.
    its token at `/api/push/native`; signing out retires it.
 
 `SCHEDULE_EXACT_ALARM` is removed in `AndroidManifest.xml` on purpose (Google Play restricts it).
+
+## Release build and Google Play
+
+See [PLAY_STORE.md](PLAY_STORE.md): upload key, `npm run build:release`, reviewer accounts,
+store listing text, and the Data safety / App content answers.

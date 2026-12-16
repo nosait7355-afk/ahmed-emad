@@ -1,4 +1,3 @@
-import "server-only";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/models/User";
@@ -18,7 +17,6 @@ import { Notification } from "@/models/Notification";
 import { NotificationDelivery } from "@/models/NotificationDelivery";
 import { NotificationPreference } from "@/models/NotificationPreference";
 import { Device } from "@/models/Device";
-import { destroyCloudinaryAssets } from "@/lib/media/cloudinary-destroy";
 
 type WithPublicId = { publicId?: string | null } | null | undefined;
 
@@ -81,6 +79,9 @@ export async function purgeClientAccount(clientId: string): Promise<boolean> {
   await User.deleteOne({ _id: cid });
 
   const coachId = (user.clientProfile as { coach?: Types.ObjectId } | undefined)?.coach;
+  // Loaded lazily: it is a server-only module, and this keeps scripts that
+  // import the clients service (seeds, tests) runnable outside Next.js.
+  const { destroyCloudinaryAssets } = await import("@/lib/media/cloudinary-destroy");
   await destroyCloudinaryAssets(publicIds, {
     action: "purgeClientAccount",
     coachId: coachId ? String(coachId) : undefined,

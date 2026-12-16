@@ -1,2 +1,7 @@
 node_modules/
 android/app/google-services.json
+
+# Release upload key (see README "Release build")
+*.jks
+*.keystore
+android/keystore.properties
