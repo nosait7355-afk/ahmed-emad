@@ -55,3 +55,6 @@ yarn-error.log*
 
 # coach-owned exercise videos (originals + watermarked) — never upload to GitHub
 /تمارين*/
+
+# old exercise video links, kept to revert the Omda Fit rebrand
+/data/video-rebrand-backup.json
