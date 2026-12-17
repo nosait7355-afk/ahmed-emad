@@ -188,6 +188,14 @@ Message to send testers (WhatsApp):
 3) سيب التطبيق متسطّب 14 يوم وافتحه كل كام يوم. شكراً جداً ❤️
 ```
 
+**Status (17 Dec 2026):** closed testing (Alpha) sent for review with AAB 2 (1.1.0):
+19 Arab countries (Play has no Syria, Palestine or Mauritania), tester lists
+"Testar", "ايميلات المختبرين" and "مختبرين1" (~79 addresses). Store listing AI
+disclosure: icon, feature graphic and the login/home screenshots (they show the
+AI-made logo and coach photo) are labelled AI-generated; workout and nutrition
+screenshots are not. Once approved, copy the opt-in link from Closed testing →
+Testers and send it to the testers.
+
 When the 14 days are over: Play Console → Dashboard → "Apply for production",
 answer the short questionnaire about the test (what testers did, what you changed),
 then create a production release with the same AAB or a newer versionCode.
